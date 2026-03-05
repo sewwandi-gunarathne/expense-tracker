@@ -4,8 +4,9 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import TransactionList from "../components/TransactionList";
 import {
-  saveTransactions,
+  deleteTransaction,
   Transaction,
+  updateTransaction,
   useTransactions,
 } from "../utils/storage";
 import { FaListAlt, FaPlus, FaWallet } from "react-icons/fa";
@@ -29,23 +30,35 @@ export default function Transactions() {
     [transactions],
   );
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const confirmed = window.confirm(
       "Delete this transaction? This action cannot be undone.",
     );
     if (!confirmed) return;
 
-    const updated = transactions.filter((t) => t.id !== id);
-    saveTransactions(updated);
-    toast.success("Transaction deleted");
+    try {
+      await deleteTransaction(id);
+      toast.success("Transaction deleted");
+    } catch (error) {
+      console.error("Delete failed:", error);
+      toast.error("Failed to delete transaction.");
+    }
   };
 
-  const handleEdit = (updatedTransaction: Transaction) => {
-    const updated = transactions.map((t) =>
-      t.id === updatedTransaction.id ? updatedTransaction : t,
-    );
-    saveTransactions(updated);
-    toast.success("Transaction updated!");
+  const handleEdit = async (updatedTransaction: Transaction) => {
+    try {
+      await updateTransaction(updatedTransaction.id, {
+        description: updatedTransaction.description,
+        amount: updatedTransaction.amount,
+        type: updatedTransaction.type,
+        category: updatedTransaction.category,
+        date: updatedTransaction.date,
+      });
+      toast.success("Transaction updated!");
+    } catch (error) {
+      console.error("Update failed:", error);
+      toast.error("Failed to update transaction.");
+    }
   };
 
   return (

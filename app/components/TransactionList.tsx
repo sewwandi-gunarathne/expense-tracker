@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { FaEdit, FaTrash, FaSearch } from "react-icons/fa";
-import toast from "react-hot-toast";
 import { Transaction } from "../utils/storage";
 import { formatCurrency } from "../utils/currency";
 
 interface TransactionListProps {
   transactions: Transaction[];
-  onDelete: (id: string) => void;
-  onEdit: (transaction: Transaction) => void;
+  onDelete: (id: string) => Promise<void> | void;
+  onEdit: (transaction: Transaction) => Promise<void> | void;
 }
 
 type EditForm = Transaction;
@@ -37,12 +36,11 @@ export default function TransactionList({
     setEditForm(transaction);
   };
 
-  const handleSaveEdit = () => {
+  const handleSaveEdit = async () => {
     if (editForm) {
-      onEdit(editForm);
+      await onEdit(editForm);
       setEditingId(null);
       setEditForm(null);
-      toast.success("Transaction updated!");
     }
   };
 
@@ -181,7 +179,7 @@ export default function TransactionList({
                     </td>
                     <td className="py-3 text-center">
                       <button
-                        onClick={handleSaveEdit}
+                        onClick={() => void handleSaveEdit()}
                         className="mr-2 rounded-md bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300"
                       >
                         Save
@@ -226,7 +224,7 @@ export default function TransactionList({
                         <FaEdit className="inline" />
                       </button>
                       <button
-                        onClick={() => onDelete(transaction.id)}
+                        onClick={() => void onDelete(transaction.id)}
                         className="rounded-md border border-rose-200 bg-rose-50 p-2 text-rose-700 transition hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-900/30 dark:text-rose-300"
                         aria-label="Delete transaction"
                       >
@@ -279,7 +277,7 @@ export default function TransactionList({
                 />
                 <div className="flex justify-end gap-2">
                   <button
-                    onClick={handleSaveEdit}
+                    onClick={() => void handleSaveEdit()}
                     className="rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white"
                   >
                     Save
@@ -324,7 +322,7 @@ export default function TransactionList({
                     Edit
                   </button>
                   <button
-                    onClick={() => onDelete(transaction.id)}
+                    onClick={() => void onDelete(transaction.id)}
                     className="rounded-md border border-rose-200 bg-rose-50 px-3 py-1 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-900/30 dark:text-rose-300"
                   >
                     Delete

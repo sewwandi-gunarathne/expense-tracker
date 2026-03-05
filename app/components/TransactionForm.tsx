@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { categorizeTransaction } from "../utils/aiHelpers";
 import toast from "react-hot-toast";
-import { Transaction } from "../utils/storage";
+import { TransactionInput } from "../utils/storage";
 import { FaArrowRight, FaMagic, FaPlusCircle } from "react-icons/fa";
 
 interface TransactionFormProps {
-  onAddTransaction: (transaction: Transaction) => void;
+  onAddTransaction: (transaction: TransactionInput) => Promise<void> | void;
 }
 
 export default function TransactionForm({
@@ -19,6 +19,7 @@ export default function TransactionForm({
     date: new Date().toISOString().split("T")[0],
   });
   const [isCategorizing, setIsCategorizing] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categories: Record<"income" | "expense", string[]> = {
     income: ["Salary", "Freelance", "Investment", "Gift", "Other"],
@@ -51,7 +52,7 @@ export default function TransactionForm({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (
@@ -64,21 +65,31 @@ export default function TransactionForm({
       return;
     }
 
-    onAddTransaction({
-      ...formData,
-      id: Date.now().toString(),
-      amount: parseFloat(formData.amount),
-    });
+    setIsSubmitting(true);
+    try {
+      await onAddTransaction({
+        description: formData.description.trim(),
+        amount: parseFloat(formData.amount),
+        type: formData.type,
+        category: formData.category,
+        date: formData.date,
+      });
 
-    setFormData({
-      description: "",
-      amount: "",
-      type: "expense",
-      category: "",
-      date: new Date().toISOString().split("T")[0],
-    });
+      setFormData({
+        description: "",
+        amount: "",
+        type: "expense",
+        category: "",
+        date: new Date().toISOString().split("T")[0],
+      });
 
-    toast.success("Transaction added!");
+      toast.success("Transaction added!");
+    } catch (error) {
+      console.error("Failed to add transaction:", error);
+      toast.error("Failed to add transaction. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -228,10 +239,11 @@ export default function TransactionForm({
               </p>
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-cyan-500 dark:text-slate-900 dark:hover:bg-cyan-400"
               >
                 <FaPlusCircle />
-                Add Transaction
+                {isSubmitting ? "Saving..." : "Add Transaction"}
                 <FaArrowRight className="text-xs" />
               </button>
             </div>
@@ -240,8 +252,7 @@ export default function TransactionForm({
       </div>
 
       <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-3 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
-        Entries are stored locally in your browser. Export data anytime from the
-        export page.
+        Entries are saved to your app database and available across the project.
       </div>
     </form>
   );

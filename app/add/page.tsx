@@ -4,14 +4,18 @@ import { useRouter } from "next/navigation";
 import TransactionForm from "../components/TransactionForm";
 import { FaChartPie, FaListUl, FaPlusCircle } from "react-icons/fa";
 import PageShell from "../components/PageShell";
-import { saveTransactions, Transaction, useTransactions } from "../utils/storage";
+import {
+  createTransaction,
+  TransactionInput,
+  useTransactions,
+} from "../utils/storage";
 
 export default function AddTransaction() {
   const router = useRouter();
   const transactions = useTransactions();
 
-  const handleAddTransaction = (transaction: Transaction) => {
-    saveTransactions([transaction, ...transactions]);
+  const handleAddTransaction = async (transaction: TransactionInput) => {
+    await createTransaction(transaction);
     router.push("/");
   };
 
