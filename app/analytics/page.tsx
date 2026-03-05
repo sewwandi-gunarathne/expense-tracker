@@ -1,41 +1,89 @@
 "use client";
 
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Charts from "../components/Charts";
 import { useTransactions } from "../utils/storage";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaChartLine, FaPlus, FaWallet } from "react-icons/fa";
+import { formatCurrency } from "../utils/currency";
+import PageShell from "../components/PageShell";
 
 export default function Analytics() {
   const router = useRouter();
   const transactions = useTransactions();
+  const expenseTotal = useMemo(
+    () =>
+      transactions
+        .filter((transaction) => transaction.type === "expense")
+        .reduce((sum, transaction) => sum + transaction.amount, 0),
+    [transactions],
+  );
+  const monthsTracked = useMemo(
+    () =>
+      new Set(
+        transactions.map((transaction) =>
+          new Date(transaction.date).toLocaleString("default", {
+            month: "short",
+            year: "numeric",
+          }),
+        ),
+      ).size,
+    [transactions],
+  );
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 py-8">
+    <PageShell
+      title="Analytics Command Center"
+      subtitle="Read your spending behavior at a glance with category concentration and monthly flow performance."
+      icon={<FaChartLine />}
+      actions={
         <button
-          onClick={() => router.push("/")}
-          className="flex items-center text-blue-500 mb-6 hover:text-blue-600"
+          onClick={() => router.push("/add")}
+          className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-cyan-500 dark:text-slate-900"
         >
-          <FaArrowLeft className="mr-2" /> Back to Dashboard
+          <span className="inline-flex items-center gap-2">
+            <FaPlus />
+            Add Transaction
+          </span>
         </button>
-        <h1 className="text-2xl font-bold mb-6">Analytics Dashboard</h1>
-        {transactions.length === 0 ? (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 text-center">
-            <h2 className="text-xl font-semibold mb-2">No data to visualize yet</h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-6">
-              Add a few transactions to unlock category and monthly trend charts.
-            </p>
-            <button
-              onClick={() => router.push("/add")}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-            >
-              Add Transaction
-            </button>
+      }
+      stats={[
+        {
+          label: "Transactions",
+          value: transactions.length.toString(),
+        },
+        {
+          label: "Total Expenses",
+          value: formatCurrency(expenseTotal),
+        },
+        {
+          label: "Months Tracked",
+          value: monthsTracked.toString(),
+        },
+      ]}
+    >
+      {transactions.length === 0 ? (
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white/80 p-10 text-center shadow-sm dark:border-slate-600 dark:bg-slate-900/70">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300">
+            <FaWallet className="text-2xl" />
           </div>
-        ) : (
-          <Charts transactions={transactions} />
-        )}
-      </div>
-    </div>
+          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">
+            No analytics yet
+          </h2>
+          <p className="mx-auto mt-2 max-w-md text-slate-600 dark:text-slate-300">
+            Add transactions first and this page will automatically build your
+            expense categories and month-over-month comparisons.
+          </p>
+          <button
+            onClick={() => router.push("/add")}
+            className="mt-6 rounded-xl bg-cyan-600 px-5 py-2 text-sm font-medium text-white transition hover:-translate-y-0.5 hover:bg-cyan-700"
+          >
+            Add First Transaction
+          </button>
+        </div>
+      ) : (
+        <Charts transactions={transactions} />
+      )}
+    </PageShell>
   );
 }

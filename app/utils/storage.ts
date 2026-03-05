@@ -13,17 +13,33 @@ export interface Transaction {
 
 const TRANSACTIONS_KEY = "transactions";
 const TRANSACTIONS_EVENT = "transactions-changed";
+const EMPTY_TRANSACTIONS: Transaction[] = [];
+
+let cachedRaw = "";
+let cachedTransactions: Transaction[] = EMPTY_TRANSACTIONS;
 
 const readTransactions = (): Transaction[] => {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return EMPTY_TRANSACTIONS;
 
   const saved = localStorage.getItem(TRANSACTIONS_KEY);
-  if (!saved) return [];
+  if (!saved) {
+    cachedRaw = "";
+    cachedTransactions = EMPTY_TRANSACTIONS;
+    return cachedTransactions;
+  }
+
+  if (saved === cachedRaw) {
+    return cachedTransactions;
+  }
 
   try {
-    return JSON.parse(saved) as Transaction[];
+    cachedRaw = saved;
+    cachedTransactions = JSON.parse(saved) as Transaction[];
+    return cachedTransactions;
   } catch {
-    return [];
+    cachedRaw = "";
+    cachedTransactions = EMPTY_TRANSACTIONS;
+    return cachedTransactions;
   }
 };
 
@@ -34,7 +50,10 @@ export const loadTransactions = (): Transaction[] => {
 export const saveTransactions = (transactions: Transaction[]): void => {
   if (typeof window === "undefined") return;
 
-  localStorage.setItem(TRANSACTIONS_KEY, JSON.stringify(transactions));
+  const nextRaw = JSON.stringify(transactions);
+  localStorage.setItem(TRANSACTIONS_KEY, nextRaw);
+  cachedRaw = nextRaw;
+  cachedTransactions = transactions;
   window.dispatchEvent(new Event(TRANSACTIONS_EVENT));
 };
 
@@ -55,4 +74,8 @@ const subscribeTransactions = (onStoreChange: () => void) => {
 };
 
 export const useTransactions = (): Transaction[] =>
-  useSyncExternalStore(subscribeTransactions, readTransactions, () => []);
+  useSyncExternalStore(
+    subscribeTransactions,
+    readTransactions,
+    () => EMPTY_TRANSACTIONS,
+  );

@@ -1,4 +1,5 @@
 import { Transaction } from "./storage";
+import { formatCurrency } from "./currency";
 
 // Simulated AI functions (replace with real API calls later)
 
@@ -66,14 +67,14 @@ export const generateInsights = async (
     a[1] > b[1] ? a : b,
   );
   insights.push(
-    `Your highest spending category is ${topCategory[0]} at $${topCategory[1].toFixed(2)}`,
+    `Your highest spending category is ${topCategory[0]} at ${formatCurrency(topCategory[1])}`,
   );
 
   // Calculate average transaction
   const avgTransaction =
     expenses.reduce((sum, t) => sum + t.amount, 0) / expenses.length;
   insights.push(
-    `Your average expense is $${avgTransaction.toFixed(2)} per transaction`,
+    `Your average expense is ${formatCurrency(avgTransaction)} per transaction`,
   );
 
   // Check for unusual spending

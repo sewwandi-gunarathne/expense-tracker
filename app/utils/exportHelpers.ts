@@ -1,6 +1,7 @@
 import Papa from "papaparse";
 import jsPDF from "jspdf";
 import { Transaction } from "./storage";
+import { formatCurrency } from "./currency";
 
 export const exportToCSV = (transactions: Transaction[]): void => {
   const csvData = transactions.map((t) => ({
@@ -48,7 +49,7 @@ export const exportToPDF = (transactions: Transaction[]): void => {
 
     const line = `${index + 1}. ${new Date(t.date).toLocaleDateString()} | ${
       t.type
-    } | ${t.category} | ${t.description} | $${t.amount.toFixed(2)}`;
+    } | ${t.category} | ${t.description} | ${formatCurrency(t.amount)}`;
     doc.text(line, 14, y);
     y += 7;
   });
@@ -67,13 +68,9 @@ export const exportToPDF = (transactions: Transaction[]): void => {
   }
 
   doc.setFontSize(10);
-  doc.text(`Total Income: $${totalIncome.toFixed(2)}`, 14, y + 2);
-  doc.text(`Total Expense: $${totalExpense.toFixed(2)}`, 14, y + 8);
-  doc.text(
-    `Net Balance: $${(totalIncome - totalExpense).toFixed(2)}`,
-    14,
-    y + 14,
-  );
+  doc.text(`Total Income: ${formatCurrency(totalIncome)}`, 14, y + 2);
+  doc.text(`Total Expense: ${formatCurrency(totalExpense)}`, 14, y + 8);
+  doc.text(`Net Balance: ${formatCurrency(totalIncome - totalExpense)}`, 14, y + 14);
 
   doc.save("expense-report.pdf");
 };

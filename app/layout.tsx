@@ -14,7 +14,7 @@ interface RootLayoutProps {
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
-      <body className="font-sans">
+      <body className="antialiased">
         <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
